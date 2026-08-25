@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TrackYourArtha — Subscription Tracker</title>
+  <meta name="description" content="Track and manage your subscriptions with a retro-styled dashboard">
+  <link rel="stylesheet" href="src/styles/styles.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+</head>
+<body>
+
+  <div class="desktop" id="desktop">
+
+    <!-- ═══ Dashboard ═══ -->
+    <div class="retro-window" id="dashboard-window">
+      <div class="title-bar">
+        <span class="title-bar__text">📊 TrackYourArtha.exe</span>
+        <div class="title-bar__controls">
+          <button class="title-bar__btn">_</button>
+          <button class="title-bar__btn">□</button>
+          <button class="title-bar__btn">×</button>
+        </div>
+      </div>
+      <div class="window-body">
+        <div class="metrics-grid">
+          <div class="metric-card metric-card--burn">
+            <div class="metric-card__title">MONTHLY_BURN.exe</div>
+            <div class="metric-card__value" id="val-burn">₹0.00</div>
+            <div class="metric-card__label">Monthly Burn Rate</div>
+          </div>
+          <div class="metric-card metric-card--alert" id="card-alert">
+            <div class="metric-card__title">ALERT_RENEWALS.exe</div>
+            <div class="metric-card__value" id="val-renewals">0</div>
+            <div class="metric-card__label">Upcoming Renewals (7 days)</div>
+          </div>
+          <div class="metric-card metric-card--active">
+            <div class="metric-card__title">ACTIVE.dat</div>
+            <div class="metric-card__value" id="val-active">0</div>
+            <div class="metric-card__label">Active Subscriptions</div>
+          </div>
+          <div class="metric-card metric-card--paused">
+            <div class="metric-card__title">PAUSED.dat</div>
+            <div class="metric-card__value" id="val-paused">0</div>
+            <div class="metric-card__label">Paused Subscriptions</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ Timeline ═══ -->
+    <div class="retro-window" id="timeline-window">
+      <div class="title-bar">
+        <span class="title-bar__text">📅 TIMELINE.exe — Renewal Schedule</span>
+        <div class="title-bar__controls">
+          <button class="title-bar__btn">_</button>
+          <button class="title-bar__btn">□</button>
+          <button class="title-bar__btn">×</button>
+        </div>
+      </div>
+      <div class="window-body">
+        <div class="timeline-track" id="timeline-track">
+          <div class="timeline-empty">Loading...</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ Subscriptions List ═══ -->
+    <div class="retro-window" id="subs-window">
+      <div class="title-bar">
+        <span class="title-bar__text">📁 subscriptions.txt</span>
+        <div class="title-bar__controls">
+          <button class="title-bar__btn">_</button>
+          <button class="title-bar__btn">□</button>
+          <button class="title-bar__btn">×</button>
+        </div>
+      </div>
+      <div class="window-body">
+        <div class="window-toolbar">
+          <button class="retro-btn" id="btn-add">📝 New Subscription</button>
+          <span class="sub-count" id="sub-count"></span>
+        </div>
+        <div class="table-container">
+          <table class="retro-table">
+            <thead>
+              <tr>
+                <th>SERVICE</th>
+                <th>COST</th>
+                <th>CYCLE</th>
+                <th>NEXT RENEWAL</th>
+                <th>DAYS LEFT</th>
+                <th>STATUS</th>
+                <th>ACTIONS</th>
+              </tr>
+            </thead>
+            <tbody id="sub-tbody">
+              <tr><td colspan="7" class="table-empty">Loading...</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="status-bar" id="status-bar">Ready</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ Add / Edit Modal ═══ -->
+  <div class="modal-overlay" id="modal-overlay" style="display:none">
+    <div class="retro-window modal-window">
+      <div class="title-bar">
+        <span class="title-bar__text" id="modal-title">📝 new_subscription.exe</span>
+        <div class="title-bar__controls">
+          <button class="title-bar__btn" id="modal-close-btn">×</button>
+        </div>
+      </div>
+      <div class="window-body">
+        <form id="sub-form" novalidate>
+          <input type="hidden" id="f-id">
+          <div class="form-group">
+            <label for="f-name">Service Name:</label>
+            <input type="text" class="retro-input" id="f-name" maxlength="100" required>
+          </div>
+          <div class="form-group">
+            <label for="f-cost">Cost (₹):</label>
+            <input type="number" class="retro-input" id="f-cost" step="0.01" min="0.01" required>
+          </div>
+          <div class="form-group">
+            <label for="f-cycle">Billing Cycle:</label>
+            <select class="retro-select" id="f-cycle" required>
+              <option value="MONTHLY">MONTHLY</option>
+              <option value="YEARLY">YEARLY</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="f-date">Next Renewal Date:</label>
+            <input type="date" class="retro-input" id="f-date" required>
+          </div>
+          <div class="form-error" id="form-error"></div>
+          <div class="form-actions">
+            <button type="submit" class="retro-btn">✓ OK</button>
+            <button type="button" class="retro-btn" id="btn-cancel">✗ Cancel</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ Delete Confirm ═══ -->
+  <div class="modal-overlay" id="delete-overlay" style="display:none">
+    <div class="retro-window modal-window modal-dialog">
+      <div class="title-bar">
+        <span class="title-bar__text">⚠ confirm_delete.exe</span>
+        <div class="title-bar__controls">
+          <button class="title-bar__btn" id="del-close-btn">×</button>
+        </div>
+      </div>
+      <div class="window-body dialog-body">
+        <div class="dialog-icon">⚠️</div>
+        <p id="del-message">Delete this subscription?</p>
+        <div class="form-actions">
+          <button class="retro-btn btn-danger" id="btn-del-yes">Yes, Delete</button>
+          <button class="retro-btn" id="btn-del-no">Cancel</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ Taskbar ═══ -->
+  <div class="taskbar">
+    <button class="start-btn">▶ Start</button>
+    <div class="taskbar-title">TrackYourArtha</div>
+    <div class="taskbar-spacer"></div>
+    <div class="taskbar-clock" id="clock"></div>
+  </div>
+
+  <script src="src/app.js"></script>
+</body>
+</html>
