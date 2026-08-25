@@ -237,7 +237,7 @@ function renderTable(subs) {
 // ═══════════════════════════════════════════════════
 
 function openAddModal() {
-  $('#modal-title').textContent = '📝 new_subscription.exe';
+  $('#modal-title').textContent = '➕ Add Subscription';
   $('#f-id').value = '';
   $('#f-name').value = '';
   $('#f-cost').value = '';
@@ -253,7 +253,7 @@ function openEditModal(id) {
   const sub = subscriptions.find(s => s.id === id);
   if (!sub) return;
 
-  $('#modal-title').textContent = '✏️ edit_subscription.exe';
+  $('#modal-title').textContent = '✏️ Edit Subscription';
   $('#f-id').value = sub.id;
   $('#f-name').value = sub.service_name;
   $('#f-cost').value = sub.cost;
